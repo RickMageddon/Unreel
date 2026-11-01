@@ -39,6 +39,8 @@ class ReelsBlockerService : AccessibilityService() {
         val homeTabId: String?,
         val hidePref: String,
         val blockPref: String,
+        /** Exact bottom-bar colour in dark mode, if known; otherwise it is read from the screen. */
+        val darkBarColor: Int? = null,
     )
 
     private val handler = Handler(Looper.getMainLooper())
@@ -180,7 +182,9 @@ class ReelsBlockerService : AccessibilityService() {
             } else {
                 moved = true
                 val view = View(this).apply {
-                    setBackgroundColor(sampledColors[app.packageName] ?: fallbackColor())
+                    setBackgroundColor(
+                        fixedColor(app) ?: sampledColors[app.packageName] ?: fallbackColor()
+                    )
                     // Swallow every tap so the tab can't be opened.
                     setOnTouchListener { _, _ -> true }
                 }
@@ -190,7 +194,7 @@ class ReelsBlockerService : AccessibilityService() {
             }
         }
 
-        if (moved && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        if (moved && fixedColor(app) == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             sampleNavBarColor(app, targets.first())
         }
     }
@@ -246,10 +250,13 @@ class ReelsBlockerService : AccessibilityService() {
     }
 
     /** Used until a screenshot has been sampled (and always on Android 10 and older). */
-    private fun fallbackColor(): Int {
-        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        return if (night == Configuration.UI_MODE_NIGHT_YES) DARK_BAR_COLOR else Color.WHITE
-    }
+    private fun fallbackColor(): Int = if (isDarkMode()) DARK_BAR_COLOR else Color.WHITE
+
+    private fun fixedColor(app: ShortsApp): Int? = if (isDarkMode()) app.darkBarColor else null
+
+    private fun isDarkMode(): Boolean =
+        resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+            Configuration.UI_MODE_NIGHT_YES
 
     private fun removeOverlayAt(index: Int) {
         runCatching { windowManager.removeView(overlays[index]) }
@@ -297,6 +304,7 @@ class ReelsBlockerService : AccessibilityService() {
                 homeTabId = "$INSTAGRAM:id/feed_tab",
                 hidePref = Prefs.HIDE_TAB,
                 blockPref = Prefs.BLOCK_VIEWER,
+                darkBarColor = Color.rgb(0x0D, 0x10, 0x14),
             ),
             ShortsApp(
                 packageName = YOUTUBE,
