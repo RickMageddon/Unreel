@@ -14,7 +14,7 @@ android {
         // CI passes the run number so every automatic build installs over the previous one.
         val buildNumber = (project.findProperty("buildNumber") as String?)?.toInt() ?: 1
         versionCode = buildNumber
-        versionName = "1.0.$buildNumber"
+        versionName = "2.0.$buildNumber"
     }
 
     // CI writes the keystore from repository secrets. Without it, fall back to the debug key.
@@ -45,4 +45,10 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+dependencies {
+    // Per-account cookie profiles and scripts that run before the page does.
+    implementation("androidx.webkit:webkit:1.12.1")
+    testImplementation("junit:junit:4.13.2")
 }

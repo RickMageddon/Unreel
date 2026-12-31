@@ -1,36 +1,103 @@
 <resources>
     <string name="service_label">Unreel – Reels-blokkeerder</string>
-    <string name="service_description">Unreel verbergt Instagram Reels en YouTube Shorts, sluit ze als ze openen en blokkeert TikTok. De app kijkt alleen naar het scherm van die apps en heeft geen internettoegang, dus er kan geen data je telefoon verlaten.</string>
-    <string name="intro">Unreel verbergt de Reels-knop in Instagram en de Shorts-knop in YouTube, sluit Reels en Shorts als ze toch openen, en blokkeert TikTok.</string>
-
     <string name="status_on">✅ Unreel is actief</string>
-    <string name="status_off">⛔ Unreel is nog niet actief – volg de stappen hieronder</string>
-
-    <string name="setup_header">Instellen</string>
-    <string name="setup_done_header">Klaar met instellen</string>
-
     <string name="step_try_title">Probeer Unreel aan te zetten</string>
     <string name="step_try_body">Android blokkeert dit voor apps die niet uit de Play Store komen. Deze eerste poging mislukt dus – dat is de bedoeling, want daarmee wordt de volgende stap ontgrendeld.\n\nTik op de knop, tik op \"Unreel – Reels-blokkeerder\" (die is grijs) en sluit de melding \"App heeft geen toegang gekregen\".</string>
-
     <string name="step_allow_title">Beperkte instellingen toestaan</string>
     <string name="step_allow_body">Tik op de knop, tik rechtsboven op ⋮ en kies \"Beperkte instellingen toestaan\". Bevestig met je pincode of vingerafdruk.\n\nZie je die optie niet? Doe dan eerst stap 1.</string>
-
     <string name="step_enable_title">Zet Unreel aan</string>
     <string name="step_enable_body">Tik op de knop en open \"Unreel – Reels-blokkeerder\" (onder \"Gedownloade apps\").\n\nZet de schakelaar aan. Android vraagt eerst of Unreel \"volledige controle\" over je apparaat mag krijgen – tik op \"Toestaan\". Unreel heeft dit nodig om Reels, Shorts en TikTok te zien en te sluiten.</string>
-
     <string name="step_battery_title">Houd Unreel actief</string>
     <string name="step_battery_body">Sommige telefoons stoppen apps op de achtergrond om batterij te sparen, waardoor de blokkeerder uitgaat. Tik op de knop en kies \"Toestaan\".</string>
-
     <string name="open_accessibility">Toegankelijkheid openen</string>
     <string name="open_app_info">App-info van Unreel openen</string>
     <string name="allow_battery">Op de achtergrond laten draaien</string>
-
-    <string name="block_header">Wat blokkeren</string>
     <string name="hide_tab">Reels-knop in Instagram verbergen</string>
     <string name="block_viewer">Instagram Reels sluiten als ze openen</string>
-    <string name="block_tiktok">TikTok blokkeren</string>
     <string name="block_shorts">YouTube Shorts verbergen en sluiten</string>
-    <string name="tiktok_blocked">TikTok is geblokkeerd door Unreel</string>
-
-    <string name="privacy">Unreel reageert alleen op de schermen van Instagram, YouTube en TikTok. De app heeft geen internettoestemming, dus niets van wat je ziet verlaat je telefoon.</string>
+    <string name="service_description">Unreel verbergt feeds zoals Instagram Reels en YouTube Shorts, sluit ze als ze openen, en vergrendelt apps die je blokkeert, waarvan de tijd op is of die de slaapmodus sluit. Wat op je scherm staat wordt alleen op je telefoon bekeken en nooit opgeslagen of verstuurd.</string>
+    <string name="status_off">⛔ Unreel is nog niet actief</string>
+    <string name="minutes">%1$d min</string>
+    <string name="hours_minutes">%1$d u %2$d min</string>
+    <string name="used_of">%1$d van %2$d min</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_sleep">Slaap</string>
+    <string name="tab_settings">Instellingen</string>
+    <string name="today">vandaag</string>
+    <string name="time_today">%1$s vandaag</string>
+    <string name="home_hint">Tik op een app om te kiezen wat er geblokkeerd wordt.</string>
+    <string name="finish_setup">Instellen afmaken</string>
+    <string name="open_in_unreel">%1$s openen in Unreel</string>
+    <string name="setup_progress">Stap %1$d van %2$d</string>
+    <string name="setup_access_title">Unreel heeft extra toegang nodig</string>
+    <string name="setup_access_body">Om te zien wanneer Reels, Shorts of een geblokkeerde app opent, gebruikt Unreel de toegankelijkheidstoegang van Android. Android noemt dit \"volledige controle\" over je apparaat en waarschuwt je ervoor.\n\nUnreel gebruikt dit om:\n•  de knoppen van Reels en Shorts af te dekken\n•  Reels en Shorts te sluiten als ze openen\n•  apps te vergrendelen die je blokkeert of waarvan de tijd op is\n•  bij te houden hoe lang je elke app gebruikt</string>
+    <string name="setup_access_privacy">Wat op je scherm staat wordt alleen op je telefoon bekeken. Unreel slaat het niet op en verstuurt het nergens heen.</string>
+    <string name="agree">Akkoord, ga verder</string>
+    <string name="next">Volgende</string>
+    <string name="later">Dit later doen</string>
+    <string name="finish">Klaar</string>
+    <string name="save">Opslaan</string>
+    <string name="off">Uit</string>
+    <string name="close">Sluiten</string>
+    <string name="setup_choose_title">Wat wil je blokkeren?</string>
+    <string name="setup_choose_body">Je kunt dit altijd aanpassen.</string>
+    <string name="setup_enable_title">Zet Unreel aan</string>
+    <string name="beta_name">%1$s (bèta)</string>
+    <string name="beta_body">Bèta: Unreel vindt deze feed aan de naam op het scherm. Dat werkt misschien niet in elke versie van de app.</string>
+    <string name="battery_ok">✓ Unreel mag actief blijven</string>
+    <string name="battery_brands">Sta op Samsung, Xiaomi, OnePlus en Huawei ook \"automatisch starten\" toe en haal Unreel uit de lijst met slapende apps, als je telefoon die instellingen heeft.</string>
+    <string name="allow_sent">Reels toestaan die iemand je in een chat stuurt</string>
+    <string name="block_explore">Zoeken en Ontdekken verbergen</string>
+    <string name="block_fb_reels">Het Reels-tabblad verbergen en sluiten</string>
+    <string name="block_spotlight">Spotlight verbergen en sluiten</string>
+    <string name="block_whole">De hele app blokkeren</string>
+    <string name="block_whole_body">Gebruik dit als je alleen de versie van Unreel wilt gebruiken.</string>
+    <string name="in_real_app">In de %1$s-app</string>
+    <string name="in_unreel">In %1$s in Unreel</string>
+    <string name="web_ig_reels">Reels weghalen</string>
+    <string name="web_ig_suggested">Voorgestelde berichten en advertenties weghalen</string>
+    <string name="web_ig_explore">Ontdekken leegmaken, zoeken behouden</string>
+    <string name="web_ig_feed">De hele feed weghalen, verhalen behouden</string>
+    <string name="web_yt_shorts">Shorts weghalen</string>
+    <string name="web_yt_home">Aanbevelingen op Home weghalen</string>
+    <string name="web_yt_related">Video\'s onder een video weghalen</string>
+    <string name="allowance">Dagelijkse limiet</string>
+    <string name="no_limit">Geen limiet</string>
+    <string name="allowance_body">Als de tijd op is, wordt de app vergrendeld tot middernacht. Tijd in de app en in de versie van Unreel telt samen.</string>
+    <string name="post_mode">Postmodus</string>
+    <string name="post_mode_body">Opent even de volledige %1$s-app, bijvoorbeeld om iets te plaatsen. Daarna gaat hij vanzelf weer op slot.</string>
+    <string name="post_mode_start">Tijdelijk ontgrendelen</string>
+    <string name="post_mode_until">%1$s is volledig ontgrendeld tot %2$s.</string>
+    <string name="post_mode_stop">Nu weer vergrendelen</string>
+    <string name="sleep_mode">Slaapmodus</string>
+    <string name="sleep_body">Stel het één keer in en het herhaalt zich elke dag.</string>
+    <string name="sleep_on">Slaapmodus gebruiken</string>
+    <string name="bedtime">Bedtijd</string>
+    <string name="wake_time">Opstaan</string>
+    <string name="wind_down">Afbouwen</string>
+    <string name="wind_down_body">Sociale apps gaan zo lang voor bedtijd op slot.</string>
+    <string name="morning">Ochtend</string>
+    <string name="morning_body">Sociale apps blijven zo lang na het opstaan op slot.</string>
+    <string name="essentials">Essentiële apps</string>
+    <string name="essentials_body">\'s Nachts is alles op slot behalve deze apps. Telefoon, sms, wekker en instellingen werken altijd.</string>
+    <string name="setup_again">Instellen opnieuw doorlopen</string>
+    <string name="turned_off_hint">Android zet de toegankelijkheidstoegang soms uit na een update of herstart. Zet hem weer aan via instellen.</string>
+    <string name="clear_data">Alle gegevens wissen</string>
+    <string name="clear_data_body">Logt je uit bij elk account in Instagram en YouTube van Unreel zelf. Je instellingen blijven staan.</string>
+    <string name="cleared">Overal uitgelogd</string>
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy">Unreel heeft geen servers, geen statistieken en geen advertenties. De app gaat alleen online om Instagram en YouTube te laden als je die in Unreel opent. Je logt in op hun eigen pagina; Unreel ziet je wachtwoord nooit en de login blijft op deze telefoon.</string>
+    <string name="version">Versie %1$s</string>
+    <string name="filters">Filters</string>
+    <string name="accounts">Accounts</string>
+    <string name="account">Account %1$d</string>
+    <string name="account_current">Account %1$d (huidig)</string>
+    <string name="account_add">Account toevoegen</string>
+    <string name="locked_app">%1$s is geblokkeerd</string>
+    <string name="locked_app_body">Je hebt ervoor gekozen deze app te blokkeren.</string>
+    <string name="locked_limit">Je tijd voor %1$s is op</string>
+    <string name="locked_limit_body">Om middernacht gaat hij weer open.</string>
+    <string name="locked_sleep">%1$s slaapt</string>
+    <string name="locked_sleep_body">De slaapmodus staat aan. Je kunt het schema aanpassen in Unreel.</string>
+    <string name="go_home">Naar het startscherm</string>
 </resources>

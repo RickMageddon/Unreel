@@ -33,7 +33,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease -PbuildNumber=${{ github.run_number }}
+          ./gradlew --no-daemon testReleaseUnitTest assembleRelease -PbuildNumber=${{ github.run_number }}
           cp app/build/outputs/apk/release/app-release.apk Unreel.apk
 
       - uses: actions/upload-artifact@v4
@@ -46,7 +46,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Unreel 1.0.${{ github.run_number }}
+          name: Unreel 2.0.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           make_latest: true
           files: Unreel.apk

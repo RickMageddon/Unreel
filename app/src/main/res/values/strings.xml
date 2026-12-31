@@ -1,38 +1,104 @@
 <resources>
     <string name="app_name" translatable="false">Unreel</string>
     <string name="service_label">Unreel – Reels blocker</string>
-    <string name="service_description">Unreel hides Instagram Reels and YouTube Shorts, closes them when they open and blocks TikTok. It only looks at the screen of those apps and has no internet access, so it can\'t send any data anywhere.</string>
-    <string name="intro">Unreel hides the Reels button in Instagram and the Shorts button in YouTube, closes Reels and Shorts when they open anyway, and blocks TikTok.</string>
-
     <string name="status_on">✅ Unreel is active</string>
-    <string name="status_off">⛔ Unreel is not active yet – follow the steps below</string>
-
-    <string name="setup_header">Setup</string>
-    <string name="setup_done_header">Setup complete</string>
-
     <string name="step_try_title">Try to turn on Unreel</string>
     <string name="step_try_body">Android blocks this for apps that don\'t come from the Play Store, so this first attempt is expected to fail – it unlocks the next step.\n\nTap the button, tap \"Unreel – Reels blocker\" (it\'s greyed out) and close the \"Restricted setting\" popup.</string>
-
     <string name="step_allow_title">Allow restricted settings</string>
     <string name="step_allow_body">Tap the button, then tap ⋮ in the top-right corner and choose \"Allow restricted settings\". Confirm with your PIN or fingerprint.\n\nDon\'t see that option? Do step 1 first.</string>
-
     <string name="step_enable_title">Turn on Unreel</string>
     <string name="step_enable_body">Tap the button and open \"Unreel – Reels blocker\" (under \"Downloaded apps\").\n\nTurn on the switch. Android first asks \"Allow Unreel to have full control of your device?\" – tap \"Allow\". Unreel needs this to see and close Reels, Shorts and TikTok.</string>
-
     <string name="step_battery_title">Keep Unreel running</string>
     <string name="step_battery_body">Some phones stop apps in the background to save battery, which would turn the blocker off. Tap the button and choose \"Allow\".</string>
-    <string name="step_done" translatable="false">✓ %1$s</string>
-
     <string name="open_accessibility">Open Accessibility settings</string>
     <string name="open_app_info">Open Unreel app info</string>
     <string name="allow_battery">Allow running in the background</string>
-
-    <string name="block_header">What to block</string>
     <string name="hide_tab">Hide the Instagram Reels button</string>
     <string name="block_viewer">Close Instagram Reels when they open</string>
-    <string name="block_tiktok">Block TikTok</string>
     <string name="block_shorts">Hide and close YouTube Shorts</string>
-    <string name="tiktok_blocked">TikTok is blocked by Unreel</string>
-
-    <string name="privacy">Unreel only reacts to the Instagram, YouTube and TikTok screens. It has no internet permission, so nothing you see ever leaves your phone.</string>
+    <string name="service_description">Unreel hides feeds such as Instagram Reels and YouTube Shorts, closes them when they open, and locks apps you block, that are out of time or that Sleep Mode closes. What is on your screen is only looked at on your phone and is never stored or sent.</string>
+    <string name="status_off">⛔ Unreel is not active yet</string>
+    <string name="minutes">%1$d min</string>
+    <string name="hours_minutes">%1$d h %2$d min</string>
+    <string name="used_of">%1$d of %2$d min</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_sleep">Sleep</string>
+    <string name="tab_settings">Settings</string>
+    <string name="today">today</string>
+    <string name="time_today">%1$s today</string>
+    <string name="home_hint">Tap an app to choose what gets blocked.</string>
+    <string name="finish_setup">Finish setup</string>
+    <string name="open_in_unreel">Open %1$s in Unreel</string>
+    <string name="setup_progress">Step %1$d of %2$d</string>
+    <string name="setup_access_title">Unreel needs extra access</string>
+    <string name="setup_access_body">To see when Reels, Shorts or a blocked app opens, Unreel uses Android\'s Accessibility access. Android calls this \"full control of your device\" and will warn you about it.\n\nUnreel uses it to:\n•  cover the Reels and Shorts buttons\n•  close Reels and Shorts when they open\n•  lock apps you block, or that are out of time\n•  count how long you use each app</string>
+    <string name="setup_access_privacy">What is on your screen is only looked at on your phone. Unreel doesn\'t store it and doesn\'t send it anywhere.</string>
+    <string name="agree">I agree, continue</string>
+    <string name="next">Next</string>
+    <string name="later">Do this later</string>
+    <string name="finish">Done</string>
+    <string name="save">Save</string>
+    <string name="off">Off</string>
+    <string name="close">Close</string>
+    <string name="setup_choose_title">What do you want to block?</string>
+    <string name="setup_choose_body">You can change this at any time.</string>
+    <string name="setup_enable_title">Turn on Unreel</string>
+    <string name="beta_name">%1$s (beta)</string>
+    <string name="beta_body">Beta: Unreel finds this feed by its name on screen, which may not work in every version of the app.</string>
+    <string name="battery_ok">✓ Unreel may keep running</string>
+    <string name="battery_brands">On Samsung, Xiaomi, OnePlus and Huawei, also allow \"auto-start\" and take Unreel off the list of sleeping apps, if your phone has those settings.</string>
+    <string name="allow_sent">Allow Reels someone sends you in a chat</string>
+    <string name="block_explore">Hide Search and Explore</string>
+    <string name="block_fb_reels">Hide and close the Reels tab</string>
+    <string name="block_spotlight">Hide and close Spotlight</string>
+    <string name="block_whole">Block the whole app</string>
+    <string name="block_whole_body">Use this if you only want to use Unreel\'s own version.</string>
+    <string name="in_real_app">In the %1$s app</string>
+    <string name="in_unreel">In %1$s in Unreel</string>
+    <string name="web_ig_reels">Remove Reels</string>
+    <string name="web_ig_suggested">Remove suggested posts and ads</string>
+    <string name="web_ig_explore">Empty Explore, keep search</string>
+    <string name="web_ig_feed">Remove the whole feed, keep Stories</string>
+    <string name="web_yt_shorts">Remove Shorts</string>
+    <string name="web_yt_home">Remove recommendations on Home</string>
+    <string name="web_yt_related">Remove videos below a video</string>
+    <string name="allowance">Daily allowance</string>
+    <string name="no_limit">No limit</string>
+    <string name="allowance_body">When the time is up, the app locks until midnight. Time in the app and in Unreel\'s version counts together.</string>
+    <string name="post_mode">Post Mode</string>
+    <string name="post_mode_body">Opens the full %1$s app for a while, for example to post something. It locks again by itself.</string>
+    <string name="post_mode_start">Unlock for a while</string>
+    <string name="post_mode_until">%1$s is fully unlocked until %2$s.</string>
+    <string name="post_mode_stop">Lock again now</string>
+    <string name="sleep_mode">Sleep Mode</string>
+    <string name="sleep_body">Set it once and it repeats every day.</string>
+    <string name="sleep_on">Use Sleep Mode</string>
+    <string name="bedtime">Bedtime</string>
+    <string name="wake_time">Wake up</string>
+    <string name="wind_down">Wind-down</string>
+    <string name="wind_down_body">Social apps lock this long before bedtime.</string>
+    <string name="morning">Morning</string>
+    <string name="morning_body">Social apps stay locked this long after you wake up.</string>
+    <string name="essentials">Essential apps</string>
+    <string name="essentials_body">Overnight everything is locked except these apps. Phone, text messages, alarm clock and settings always work.</string>
+    <string name="setup_again">Go through setup again</string>
+    <string name="turned_off_hint">Android sometimes switches Accessibility access off after an update or restart. Turn it on again in setup.</string>
+    <string name="clear_data">Clear all data</string>
+    <string name="clear_data_body">Signs you out of every account in Unreel\'s own Instagram and YouTube. Your settings stay.</string>
+    <string name="cleared">Signed out everywhere</string>
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy">Unreel has no servers, no analytics and no ads. It only goes online to load Instagram and YouTube when you open them inside Unreel. You sign in on their own page; Unreel never sees your password, and the login stays on this phone.</string>
+    <string name="version">Version %1$s</string>
+    <string name="filters">Filters</string>
+    <string name="accounts">Accounts</string>
+    <string name="account">Account %1$d</string>
+    <string name="account_current">Account %1$d (current)</string>
+    <string name="account_add">Add account</string>
+    <string name="locked_app">%1$s is blocked</string>
+    <string name="locked_app_body">You chose to block this app.</string>
+    <string name="locked_limit">Your time for %1$s is up</string>
+    <string name="locked_limit_body">It opens again at midnight.</string>
+    <string name="locked_sleep">%1$s is asleep</string>
+    <string name="locked_sleep_body">Sleep Mode is on. You can change the schedule in Unreel.</string>
+    <string name="go_home">Go to home screen</string>
 </resources>

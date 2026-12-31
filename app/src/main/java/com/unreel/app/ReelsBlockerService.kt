@@ -3,6 +3,10 @@ package com.unreel.app
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityService.ScreenshotResult
 import android.accessibilityservice.AccessibilityService.TakeScreenshotCallback
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -18,30 +22,15 @@ import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
-import android.widget.Toast
 
 /**
- * Watches short-video apps through the accessibility tree:
- *  - Instagram Reels and YouTube Shorts: the tab button is covered with an opaque,
- *    touch-swallowing overlay, and the full-screen viewer is left as soon as it shows up.
- *  - TikTok is all short videos, so it is blocked as a whole by going back to the home screen.
+ * Watches social apps through the accessibility tree:
+ *  - feeds such as Instagram Reels and YouTube Shorts: the tab button is covered with an opaque,
+ *    touch-swallowing overlay, and the full-screen viewer is left as soon as it shows up;
+ *  - apps that are locked as a whole (blocked, out of time or Sleep Mode) get [BlockActivity];
+ *  - time spent in each app is counted for the daily allowance.
  */
 class ReelsBlockerService : AccessibilityService() {
-
-    /** Where an app keeps its short-video feed, and which settings control blocking it. */
-    private class ShortsApp(
-        val packageName: String,
-        /** Text or description of the bottom-bar tab, used when no [tabIds] match. */
-        val tabLabel: String,
-        val tabIds: List<String>,
-        val viewerIds: List<String>,
-        /** Tab to switch to when on the shorts tab itself, where "back" might close the app. */
-        val homeTabId: String?,
-        val hidePref: String,
-        val blockPref: String,
-        /** Exact bottom-bar colour in dark mode, if known; otherwise it is read from the screen. */
-        val darkBarColor: Int? = null,
-    )
 
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var windowManager: WindowManager
@@ -55,17 +44,56 @@ class ReelsBlockerService : AccessibilityService() {
     private var scanPending = false
     private var lastLeaveAt = 0L
 
+    /** Social app in the foreground, and up to when its time has been counted. */
+    private var currentApp: SocialApp? = null
+    private var countedUntil = 0L
+
+    /** The last screen without a viewer was a chat, so a video opened from here was sent to you. */
+    private var inChat = false
+    private var watchingSent = false
+
     private val scan = Runnable {
         scanPending = false
         scanActiveWindow()
     }
 
+    /** Counts time and catches limits that are reached while nothing on screen changes. */
+    private val tick = object : Runnable {
+        override fun run() {
+            countTime()
+            scanActiveWindow()
+            handler.postDelayed(this, TICK_MS)
+        }
+    }
+
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            handler.removeCallbacks(tick)
+            if (intent.action == Intent.ACTION_SCREEN_ON) {
+                countedUntil = SystemClock.uptimeMillis()
+                handler.post(tick)
+            } else {
+                countTime()
+                currentApp = null
+            }
+        }
+    }
+
     override fun onServiceConnected() {
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        registerReceiver(
+            screenReceiver,
+            IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) },
+        )
+        handler.post(tick)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
-        if (event.packageName?.toString() == packageName) return
+        if (watchingSent && event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED && event.fromIndex > 0) {
+            // Swiped on from the video that was sent to the endless feed behind it.
+            watchingSent = false
+            inChat = false
+        }
         // Content-change events arrive in bursts (video playback, scrolling); coalesce them.
         if (!scanPending) {
             scanPending = true
@@ -76,7 +104,8 @@ class ReelsBlockerService : AccessibilityService() {
     override fun onInterrupt() = Unit
 
     override fun onDestroy() {
-        handler.removeCallbacks(scan)
+        handler.removeCallbacksAndMessages(null)
+        runCatching { unregisterReceiver(screenReceiver) }
         removeOverlays()
         super.onDestroy()
     }
@@ -84,76 +113,93 @@ class ReelsBlockerService : AccessibilityService() {
     private fun scanActiveWindow() {
         val root = rootInActiveWindow
         val pkg = root?.packageName?.toString()
-        if (pkg in TIKTOK_PACKAGES && Prefs.get(this, Prefs.BLOCK_TIKTOK)) {
+        if (root == null || pkg == null) {
             removeOverlays()
-            blockTikTok()
             return
         }
-        val app = SHORTS_APPS.firstOrNull { it.packageName == pkg }
-        if (root == null || app == null) {
+        val app = SocialApp.byPackage(pkg)
+        if (app != currentApp) {
+            countTime()
+            currentApp = app
+            inChat = false
+            watchingSent = false
+        }
+
+        val lock = Locks.forPackage(this, pkg)
+        if (lock != null) {
+            removeOverlays()
+            if (cooledDown()) startActivity(BlockActivity.intent(this, lock, pkg))
+            return
+        }
+        if (app == null || Locks.inPostMode(this, app)) {
             removeOverlays()
             return
         }
 
-        if (Prefs.get(this, app.blockPref) && isViewerOpen(app, root)) {
-            leaveViewer(app, root)
-        }
-
-        if (Prefs.get(this, app.hidePref)) {
-            coverTabs(app, root)
+        val openFeed = app.feeds.firstOrNull { Prefs.get(this, it.blockPref) && isOpen(app, it, root) }
+        if (openFeed == null) {
+            watchingSent = false
+            inChat = app.chatIds.any { findVisible(root, it).isNotEmpty() }
+        } else if (inChat && Prefs.get(this, Prefs.ALLOW_SENT)) {
+            watchingSent = true
         } else {
-            removeOverlays()
+            leave(app, openFeed, root)
         }
+
+        coverTabs(app, app.feeds.filter { Prefs.get(this, it.hidePref) }.flatMap { findTabs(app, it, root) })
     }
 
-    // --- Short-video viewer ------------------------------------------------------------------
+    private fun countTime() {
+        val now = SystemClock.uptimeMillis()
+        val app = currentApp
+        // Ticks are seconds apart; anything longer means the phone was asleep in between.
+        if (app != null) Prefs.addUsage(this, app, (now - countedUntil).coerceIn(0, 3 * TICK_MS))
+        countedUntil = now
+    }
 
-    private fun isViewerOpen(app: ShortsApp, root: AccessibilityNodeInfo): Boolean =
-        app.viewerIds.any { id -> findVisible(root, id).isNotEmpty() } ||
-            findTabs(app, root).any { it.isSelected }
+    // --- Feeds -------------------------------------------------------------------------------
 
-    private fun leaveViewer(app: ShortsApp, root: AccessibilityNodeInfo) {
+    private fun isOpen(app: SocialApp, feed: Feed, root: AccessibilityNodeInfo): Boolean =
+        feed.viewerIds.any { id -> findVisible(root, id).isNotEmpty() } ||
+            findTabs(app, feed, root).any { it.isSelected }
+
+    private fun leave(app: SocialApp, feed: Feed, root: AccessibilityNodeInfo) {
         if (!cooledDown()) return
 
-        // On the shorts tab itself "back" could close the app, so switch to the home tab instead.
-        if (app.homeTabId != null && findTabs(app, root).any { it.isSelected }) {
+        // On the feed's own tab "back" could close the app, so switch to the home tab instead.
+        if (app.homeTabId != null && findTabs(app, feed, root).any { it.isSelected }) {
             val home = findVisible(root, app.homeTabId).firstOrNull()
             if (home != null && home.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return
         }
         performGlobalAction(GLOBAL_ACTION_BACK)
     }
 
-    // --- TikTok ------------------------------------------------------------------------------
+    // --- Tab buttons -------------------------------------------------------------------------
 
-    private fun blockTikTok() {
-        if (!cooledDown()) return
-        performGlobalAction(GLOBAL_ACTION_HOME)
-        Toast.makeText(this, R.string.tiktok_blocked, Toast.LENGTH_SHORT).show()
-    }
+    private fun findTabs(app: SocialApp, feed: Feed, root: AccessibilityNodeInfo): List<AccessibilityNodeInfo> {
+        val byId = feed.tabIds.flatMap { findVisible(root, it) }
+        if (byId.isNotEmpty() || feed.tabLabel == null) return byId
 
-    // --- Tab button --------------------------------------------------------------------------
-
-    private fun findTabs(app: ShortsApp, root: AccessibilityNodeInfo): List<AccessibilityNodeInfo> {
-        val byId = app.tabIds.flatMap { findVisible(root, it) }
-        if (byId.isNotEmpty()) return byId
-
-        // A node labelled exactly like the tab, sitting in the bottom navigation bar. The label
-        // may be on a child of the tab, so cover its clickable parent (but never a large area).
+        // A node labelled exactly like the tab, sitting in the navigation bar. The label may be
+        // on a child of the tab, so cover its clickable parent (but never a large area).
         val screenHeight = resources.displayMetrics.heightPixels
         val bounds = Rect()
-        return root.findAccessibilityNodeInfosByText(app.tabLabel)
-            .filter { node ->
-                node.isVisibleToUser &&
-                    (node.text?.toString().equals(app.tabLabel, ignoreCase = true) ||
-                        node.contentDescription?.toString().equals(app.tabLabel, ignoreCase = true))
-            }
+        return root.findAccessibilityNodeInfosByText(feed.tabLabel)
+            .filter { it.isVisibleToUser && (isLabel(it.text, feed) || isLabel(it.contentDescription, feed)) }
             .map { clickableAncestor(it) }
             .filter { node ->
                 node.getBoundsInScreen(bounds)
-                bounds.top >= screenHeight * 0.8 && bounds.height() < screenHeight * 0.15
+                val inBottomBar = bounds.top >= screenHeight * 0.8
+                // Facebook has its tabs at the top.
+                val inTopBar = app == SocialApp.FACEBOOK && bounds.bottom <= screenHeight * 0.2
+                (inBottomBar || inTopBar) && bounds.height() < screenHeight * 0.15
             }
             .distinctBy { node -> Rect().also { node.getBoundsInScreen(it) } }
     }
+
+    /** Matches "Reels", and "Reels, tab 2 of 6" as Facebook describes it. */
+    private fun isLabel(text: CharSequence?, feed: Feed): Boolean =
+        text?.toString()?.substringBefore(',').equals(feed.tabLabel, ignoreCase = true)
 
     private fun clickableAncestor(node: AccessibilityNodeInfo): AccessibilityNodeInfo {
         var current = node
@@ -164,8 +210,8 @@ class ReelsBlockerService : AccessibilityService() {
         return if (current.isClickable) current else node
     }
 
-    private fun coverTabs(app: ShortsApp, root: AccessibilityNodeInfo) {
-        val targets = findTabs(app, root)
+    private fun coverTabs(app: SocialApp, tabs: List<AccessibilityNodeInfo>) {
+        val targets = tabs
             .map { node -> Rect().also { node.getBoundsInScreen(it) } }
             .filter { !it.isEmpty }
 
@@ -183,7 +229,7 @@ class ReelsBlockerService : AccessibilityService() {
                 moved = true
                 val view = View(this).apply {
                     setBackgroundColor(
-                        fixedColor(app) ?: sampledColors[app.packageName] ?: fallbackColor()
+                        fixedColor(app) ?: sampledColors[app.id] ?: fallbackColor()
                     )
                     // Swallow every tap so the tab can't be opened.
                     setOnTouchListener { _, _ -> true }
@@ -224,7 +270,7 @@ class ReelsBlockerService : AccessibilityService() {
      * Takes a screenshot and reads the bottom bar's colour just beside the tab (outside our
      * overlay), so the cover matches the app exactly in light mode, dark mode or any new theme.
      */
-    private fun sampleNavBarColor(app: ShortsApp, tab: Rect) {
+    private fun sampleNavBarColor(app: SocialApp, tab: Rect) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
         takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
             override fun onSuccess(screenshot: ScreenshotResult) {
@@ -239,7 +285,7 @@ class ReelsBlockerService : AccessibilityService() {
                 val y = tab.centerY()
                 if (x in 0 until bitmap.width && y in 0 until bitmap.height) {
                     val color = bitmap.getPixel(x, y) or 0xFF000000.toInt()
-                    sampledColors[app.packageName] = color
+                    sampledColors[app.id] = color
                     overlays.forEach { it.setBackgroundColor(color) }
                 }
                 bitmap.recycle()
@@ -252,7 +298,7 @@ class ReelsBlockerService : AccessibilityService() {
     /** Used until a screenshot has been sampled (and always on Android 10 and older). */
     private fun fallbackColor(): Int = if (isDarkMode()) DARK_BAR_COLOR else Color.WHITE
 
-    private fun fixedColor(app: ShortsApp): Int? = if (isDarkMode()) app.darkBarColor else null
+    private fun fixedColor(app: SocialApp): Int? = if (isDarkMode()) app.darkBarColor else null
 
     private fun isDarkMode(): Boolean =
         resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
@@ -289,46 +335,8 @@ class ReelsBlockerService : AccessibilityService() {
     }
 
     companion object {
-        private const val INSTAGRAM = "com.instagram.android"
-        private const val YOUTUBE = "com.google.android.youtube"
-
-        private val SHORTS_APPS = listOf(
-            ShortsApp(
-                packageName = INSTAGRAM,
-                tabLabel = "Reels",
-                tabIds = listOf("$INSTAGRAM:id/clips_tab"),
-                viewerIds = listOf(
-                    "$INSTAGRAM:id/clips_viewer_view_pager",
-                    "$INSTAGRAM:id/clips_viewer_container",
-                ),
-                homeTabId = "$INSTAGRAM:id/feed_tab",
-                hidePref = Prefs.HIDE_TAB,
-                blockPref = Prefs.BLOCK_VIEWER,
-                darkBarColor = Color.rgb(0x0D, 0x10, 0x14),
-            ),
-            ShortsApp(
-                packageName = YOUTUBE,
-                tabLabel = "Shorts",
-                tabIds = emptyList(),
-                viewerIds = listOf(
-                    "$YOUTUBE:id/reel_recycler",
-                    "$YOUTUBE:id/reel_player_page_container",
-                    "$YOUTUBE:id/reel_watch_player",
-                ),
-                // Back from the Shorts tab returns to the previous tab.
-                homeTabId = null,
-                hidePref = Prefs.BLOCK_SHORTS,
-                blockPref = Prefs.BLOCK_SHORTS,
-            ),
-        )
-        private val TIKTOK_PACKAGES = setOf(
-            "com.zhiliaoapp.musically", // TikTok (most countries)
-            "com.ss.android.ugc.trill", // TikTok (some Asian markets)
-            "com.zhiliaoapp.musically.go", // TikTok Lite
-            "com.ss.android.ugc.tiktok.lite", // TikTok Lite (newer builds)
-        )
-
         private const val SCAN_DELAY_MS = 100L
+        private const val TICK_MS = 5_000L
         private const val LEAVE_COOLDOWN_MS = 800L
         private const val SAMPLE_OFFSET_PX = 3
         private val DARK_BAR_COLOR = Color.rgb(0x0C, 0x10, 0x14)
