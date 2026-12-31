@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -56,9 +57,10 @@ class BrowserActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        app = SocialApp.byId(intent.getStringExtra(APP))?.takeIf { it.webUrl != null } ?: return finish()
+        app = SocialApp.byId(intent.data?.schemeSpecificPart)?.takeIf { it.webUrl != null } ?: return finish()
         if (closeWhenLocked()) return
 
+        Log.i("Unreel", "opening ${app.id}")
         webView = createWebView()
         root = FrameLayout(this)
         root.addView(LinearLayout(this).apply {
@@ -272,14 +274,14 @@ class BrowserActivity : Activity() {
     }
 
     companion object {
-        private const val APP = "app"
         private const val PICK_FILE = 1
         private const val TICK_MS = 5_000L
         private val FILTERED_ORIGINS = setOf(
             "https://instagram.com", "https://*.instagram.com", "https://youtube.com", "https://*.youtube.com",
         )
 
+        /** The data makes the intents differ, or Android would show an app that is already open instead. */
         fun intent(context: Context, app: SocialApp): Intent =
-            Intent(context, BrowserActivity::class.java).putExtra(APP, app.id)
+            Intent(context, BrowserActivity::class.java).setData(Uri.fromParts("unreel", app.id, null))
     }
 }

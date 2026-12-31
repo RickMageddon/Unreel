@@ -18,6 +18,7 @@
     <string name="service_description">Unreel verbergt feeds zoals Instagram Reels en YouTube Shorts, sluit ze als ze openen, en vergrendelt apps die je blokkeert, waarvan de tijd op is of die de slaapmodus sluit. Wat op je scherm staat wordt alleen op je telefoon bekeken en nooit opgeslagen of verstuurd.</string>
     <string name="status_off">⛔ Unreel is nog niet actief</string>
     <string name="minutes">%1$d min</string>
+    <string name="hours">%1$d u</string>
     <string name="hours_minutes">%1$d u %2$d min</string>
     <string name="used_of">%1$d van %2$d min</string>
     <string name="tab_home">Home</string>

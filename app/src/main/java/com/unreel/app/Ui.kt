@@ -27,11 +27,14 @@ fun Context.dp(value: Int): Int = (value * resources.displayMetrics.density).toI
 fun Context.isDarkMode(): Boolean =
     resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
-/** "1 h 5 min", "12 min" or "0 min". */
+/** "1 h 5 min", "1 h" or "12 min". */
 fun Context.duration(millis: Long): String {
     val minutes = (millis / 60_000).toInt()
-    return if (minutes < 60) getString(R.string.minutes, minutes)
-    else getString(R.string.hours_minutes, minutes / 60, minutes % 60)
+    return when {
+        minutes < 60 -> getString(R.string.minutes, minutes)
+        minutes % 60 == 0 -> getString(R.string.hours, minutes / 60)
+        else -> getString(R.string.hours_minutes, minutes / 60, minutes % 60)
+    }
 }
 
 /** The installed app's own icon, or null when it isn't installed. */

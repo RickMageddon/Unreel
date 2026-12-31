@@ -19,6 +19,7 @@
     <string name="service_description">Unreel hides feeds such as Instagram Reels and YouTube Shorts, closes them when they open, and locks apps you block, that are out of time or that Sleep Mode closes. What is on your screen is only looked at on your phone and is never stored or sent.</string>
     <string name="status_off">⛔ Unreel is not active yet</string>
     <string name="minutes">%1$d min</string>
+    <string name="hours">%1$d h</string>
     <string name="hours_minutes">%1$d h %2$d min</string>
     <string name="used_of">%1$d of %2$d min</string>
     <string name="tab_home">Home</string>

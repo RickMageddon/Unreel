@@ -105,12 +105,13 @@ open_app $IG; check "wind-down locks social apps" BlockActivity "$(top)"
 echo "== Unreel's own versions"
 settings
 for app in youtube instagram; do
-  sh am start -W -n com.unreel.app/.BrowserActivity --es app $app >/dev/null; sleep 25
+  sh am start -W -n com.unreel.app/.BrowserActivity -d unreel:$app >/dev/null; sleep 25
   check "$app opens in Unreel" BrowserActivity "$(top)"; shot web-$app
+  check "and is really $app" "opening $app" "$(sh logcat -d -s Unreel:I | tail -1)"
 done
 sh am force-stop com.unreel.app
 settings "$(int allowance_youtube 1)" "$(long "usage|$today|youtube" 60000)"
-sh am start -W -n com.unreel.app/.BrowserActivity --es app youtube >/dev/null; sleep 4
+sh am start -W -n com.unreel.app/.BrowserActivity -d unreel:youtube >/dev/null; sleep 4
 check "own version respects the allowance" BlockActivity "$(top)"
 
 echo "== Screens"
